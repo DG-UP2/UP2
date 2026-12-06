@@ -36,7 +36,12 @@ li::marker { color:var(--muted); }
 strong { color:var(--head); font-weight:700; }
 a { color:var(--accent); font-weight:700; text-decoration:underline; text-underline-offset:2px; }
 a:focus-visible { outline:2px solid var(--accent); outline-offset:3px; border-radius:2px; }
-.summary { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:20px 22px 8px; margin:0 0 8px; }
+.summary { /* the app's raised glass card: plum-charcoal fill, silver-lilac top rim fading to violet, soft drop shadow */
+  border:1px solid transparent; border-radius:16px; padding:20px 22px 8px; margin:0 0 8px;
+  background:
+    linear-gradient(180deg,#1E182B 0%,#110D1A 100%) padding-box,
+    linear-gradient(180deg,rgba(230,220,255,0.55) 0%,rgba(157,107,255,0.28) 45%,rgba(122,62,230,0.10) 100%) border-box;
+  box-shadow: 0 14px 30px rgba(0,0,0,0.55), 0 2px 6px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.06); }
 .summary h2 { margin:0 0 10px; font-size:17px; }
 .toc { margin:28px 0 0; padding:0; list-style:none; columns:2; column-gap:28px; font-size:14.5px; }
 .toc li { margin-bottom:6px; break-inside:avoid; }
