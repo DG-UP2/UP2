@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Get UP2?</title>
+<meta name="robots" content="noindex">
+<style>html,body{margin:0;height:100%;background:#0A0512}</style>
+<script>
+  // THE QR CODE ON EVERY SHIRT, STICKER AND FLYER POINTS HERE (up2app.app/get).
+  // Never move or rename this page. To change where scans go, only edit the 3 links below.
+  // Empty link = go to the UP2? home page.
+  var IPHONE  = '';  // TestFlight public link now, App Store link later
+  var ANDROID = '';  // Google Play link later
+  var OTHER   = '';  // everything else (computers etc.)
+
+  var ua = navigator.userAgent || '';
+  var isIphone  = /iPhone|iPad|iPod/i.test(ua) ||
+                  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var isAndroid = /Android/i.test(ua);
+  var go = (isIphone && IPHONE) || (isAndroid && ANDROID) || OTHER || '/';
+  location.replace(go);
+</script>
+<noscript><meta http-equiv="refresh" content="0; url=/"></noscript>
+</head>
+<body></body>
+</html>
