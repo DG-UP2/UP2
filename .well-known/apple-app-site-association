@@ -2,7 +2,7 @@
   "applinks": {
     "details": [
       {
-        "appIDs": ["TEAMID.app.up2app.up2"],
+        "appIDs": ["PQ8K2TJFCT.app.up2app.up2"],
         "components": [
           { "/": "/p/*", "comment": "plan invite links open the UP2? app" }
         ]
