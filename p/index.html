@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>You're invited · UP2?</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="You're invited to a plan on UP2?. Are you UP2 IT?">
+<meta property="og:title" content="You're invited to a plan on UP2?">
+<meta property="og:description" content="Are you UP2 IT? Tap to see the plan.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0A0512">
+<style>
+/* Dec 20: plan invite page. Seen only when the UP2? app isn't installed (with the app, the link
+   opens the app straight to the plan). Shows the plan's title + time ONLY: never the place or
+   the host. Data: up2_plan_teaser (public, read-only). */
+@font-face { font-family:'Satoshi'; src:url('/fonts/Satoshi-Medium.ttf') format('truetype'); font-weight:500; font-display:swap; }
+@font-face { font-family:'Satoshi'; src:url('/fonts/Satoshi-Black.ttf') format('truetype'); font-weight:900; font-display:swap; }
+:root { --canvas:#0A0512; --ink:#FFFFFF; --soft:#B9B2CC; --muted:#7D7690; }
+* { box-sizing:border-box; margin:0; padding:0; }
+html, body { height:100%; background:var(--canvas); }
+body { color:var(--ink); font-family:'Satoshi',system-ui,-apple-system,sans-serif; -webkit-font-smoothing:antialiased;
+  display:flex; flex-direction:column; min-height:100dvh; }
+.frame { position:fixed; inset:0; pointer-events:none; z-index:10;
+  box-shadow:
+    inset 0 0 2px 2.44px #FC3D3D, inset 0 0 2px 4.89px #FF5252, inset 0 0 2px 7.33px #FF7A00,
+    inset 0 0 2px 9.78px #FFE500, inset 0 0 2px 12.22px #00E676, inset 0 0 2px 14.67px #00B0FF,
+    inset 0 0 2px 17.11px #9466FF, inset 0 0 2px 19.56px #E040FB, inset 0 0 2px 22.00px #7A3EE6,
+    inset 0 0 36px 22px rgba(156,91,255,0.18); }
+main { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  text-align:center; padding:64px 40px 40px; gap:18px; }
+.logo { font-weight:900; font-size:clamp(64px, 20vw, 120px); line-height:0.9; text-shadow:0 0 50px rgba(156,91,255,0.22); }
+.invite { color:var(--soft); font-weight:500; font-size:17px; margin-top:6px; }
+.card { width:min(420px, 100%); padding:20px 22px; border-radius:18px; text-align:left;
+  background:linear-gradient(#1E182B, #110D1A); border:1px solid rgba(216,180,254,0.25);
+  box-shadow:0 12px 30px rgba(0,0,0,0.45), 0 0 26px rgba(156,91,255,0.15); }
+.title { font-weight:900; font-size:22px; line-height:1.2; }
+.when { margin-top:6px; font-weight:900; font-size:16px; color:#C9B6F2; }
+.q { font-weight:900; font-size:20px; margin-top:4px; }
+.btn { display:inline-block; margin-top:6px; padding:14px 34px; border-radius:14px; text-decoration:none;
+  color:#fff; font-weight:900; font-size:17px; background:linear-gradient(#301B62, #3C2475);
+  border:1px solid rgba(139,92,246,0.45); box-shadow:0 8px 22px rgba(124,58,237,0.25); }
+.note { color:var(--muted); font-size:13.5px; font-weight:500; max-width:340px; line-height:1.45; }
+.hide { display:none; }
+</style>
+</head>
+<body>
+<div class="frame" aria-hidden="true"></div>
+<main>
+  <div class="logo">UP2?</div>
+  <p class="invite">You've been invited to a plan</p>
+  <div class="card hide" id="card">
+    <div class="title" id="title"></div>
+    <div class="when" id="when"></div>
+  </div>
+  <p class="q" id="q">Are you UP2 IT?</p>
+  <a class="btn" href="/get">Get UP2?</a>
+  <p class="note">Already have UP2? Tap the invite link again from your messages and it opens right in the app.</p>
+</main>
+<script>
+(function () {
+  var id = new URLSearchParams(location.search).get('e') || '';
+  if (!/^[0-9a-fA-F-]{32,40}$/.test(id)) return;
+  // public, read-only: the anon key is designed to be in web pages; the server only ever returns
+  // a still-open plan's title + start time
+  var URL_ = 'https://ybyxpmtgdozwslzuepna.supabase.co/rest/v1/rpc/up2_plan_teaser';
+  var KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlieXhwbXRnZG96d3NsenVlcG5hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTAxMTEzOTQsImV4cCI6MjEwNTY4NzM5NH0.MP7JCHWophpxAcZkVWoHs4AM6sQ6tjay7wlQp6pF_K8';
+  fetch(URL_, { method:'POST', headers:{ 'apikey':KEY, 'Authorization':'Bearer ' + KEY,
+      'Content-Type':'application/json' }, body: JSON.stringify({ p_event_id: id }) })
+    .then(function (r) { return r.ok ? r.json() : []; })
+    .then(function (rows) {
+      var p = rows && rows[0];
+      if (!p) {
+        document.getElementById('q').textContent = 'That plan has filled up or already started.';
+        return;
+      }
+      document.getElementById('title').textContent = p.title || 'A plan';
+      if (p.start_at) {
+        var tz = p.tz || 'Australia/Brisbane';
+        var d = new Date(p.start_at);
+        var day = function (x) { return new Intl.DateTimeFormat('en-CA', { timeZone:tz }).format(x); };
+        var today = day(new Date()), that = day(d);
+        var tmw = day(new Date(Date.now() + 864e5));
+        var word = that === today ? 'Today' : (that === tmw ? 'Tomorrow'
+          : new Intl.DateTimeFormat('en-AU', { timeZone:tz, weekday:'long' }).format(d));
+        var time = new Intl.DateTimeFormat('en-AU', { timeZone:tz, hour:'numeric', minute:'2-digit', hour12:true })
+          .format(d).replace(/\s?([ap])\.?m\.?/i, function (_, a) { return ' ' + a.toUpperCase() + 'M'; });
+        document.getElementById('when').textContent = word + ' · ' + time;
+      }
+      document.getElementById('card').classList.remove('hide');
+    })
+    .catch(function () {});
+})();
+</script>
+</body>
+</html>
