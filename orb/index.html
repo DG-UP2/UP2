@@ -92,7 +92,9 @@ main {
     0 0 42px 12px rgba(156,91,255,0.22);
   opacity:0.97;
 }
-.orb-view { position:absolute; inset:0; border-radius:50%; overflow:hidden; background:#0D0A14; isolation:isolate; }
+.orb-view { position:absolute; inset:0; border-radius:50%; overflow:hidden; background:#0D0A14; isolation:isolate;
+  /* Safari: a hard circular clip (blur + animation leaked a square past border-radius) */
+  clip-path:circle(50% at 50% 50%); -webkit-mask-image:-webkit-radial-gradient(white, black); transform:translateZ(0); }
 /* no clips yet (or reduce motion): a slow nebula so the ball never looks empty */
 .orb-nebula {
   position:absolute; inset:-25%;
@@ -198,8 +200,10 @@ a:focus-visible { outline:2px solid #B98CFF; outline-offset:3px; border-radius:4
 <script>
 /* UP2? tricks: a hulk landing on open, then an ollie + double kickflip at 2.2 s, then again
    every 4.4 s after each landing. Same feel as the app's kickflip loader, just smaller. */
+var KICKFLIP = true;   // Dec 23: false = UP2? stays still inside the ball (A/B test)
 (function () {
   var el = document.getElementById('logo');
+  if (!KICKFLIP) return;
   if (!el || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
   var smooth = function (t) { return t * t * (3 - 2 * t); };
   var PERSP = 'perspective(1100px) ';
