@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>UP2? · Spontaneous plans, real-world meetups</title>
+<meta name="description" content="UP2? is the app for spontaneous, real-world plans: post what you’re up to today, tomorrow or the next day, and meet people nearby who are up for it too. 18+, made in Queensland, Australia.">
+<meta property="og:title" content="UP2?">
+<meta property="og:description" content="What are you UP2? Coming soon to a screen right in front of you.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.up2app.app/">
+<meta name="theme-color" content="#0A0512">
+<meta name="robots" content="noindex">
+<!-- PREVIEW of the crystal-ball homepage (Dec 23). Not linked anywhere; the live homepage is /index.html -->
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:image" content="https://www.up2app.app/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:site_name" content="UP2?">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "name": "UP2?",
+      "url": "https://www.up2app.app/",
+      "logo": "https://www.up2app.app/favicon-512.png"
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "UP2?",
+      "operatingSystem": "iOS, Android",
+      "applicationCategory": "SocialNetworkingApplication",
+      "description": "Spontaneous plans and real-world meetups: post what you’re up to today, tomorrow or the next day and meet people nearby who are up for it too.",
+      "url": "https://www.up2app.app/",
+      "image": "https://www.up2app.app/favicon-512.png",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "AUD" }
+    }
+  ]
+}
+</script>
+<link rel="preload" href="/fonts/Satoshi-Black.ttf" as="font" type="font/ttf" crossorigin>
+<style>
+/* The exact Satoshi files the app ships with (self-hosted, so the site always matches the app) */
+@font-face { font-family:'Satoshi'; src:url('/fonts/Satoshi-Medium.ttf') format('truetype'); font-weight:500; font-style:normal; font-display:swap; }
+@font-face { font-family:'Satoshi'; src:url('/fonts/Satoshi-Black.ttf') format('truetype'); font-weight:900; font-style:normal; font-display:swap; }
+:root { --canvas:#0A0512; --ink:#FFFFFF; --soft:#B9B2CC; --muted:#7D7690; }
+* { box-sizing:border-box; margin:0; padding:0; }
+html, body { height:100%; background:var(--canvas); }
+body {
+  color:var(--ink);
+  font-family:'Satoshi',system-ui,-apple-system,'Segoe UI',sans-serif;
+  -webkit-font-smoothing:antialiased;
+  font-synthesis:none; /* never fake a bolder weight */
+  display:flex; flex-direction:column; min-height:100vh; min-height:100dvh;
+}
+
+/* The UP2? frame: 22 px, 9 blended bands, outside to inside, the same as the app */
+.frame {
+  position:fixed; inset:0; pointer-events:none; z-index:10;
+  box-shadow:
+    inset 0 0 2px 2.44px #FC3D3D,
+    inset 0 0 2px 4.89px #FF5252,
+    inset 0 0 2px 7.33px #FF7A00,
+    inset 0 0 2px 9.78px #FFE500,
+    inset 0 0 2px 12.22px #00E676,
+    inset 0 0 2px 14.67px #00B0FF,
+    inset 0 0 2px 17.11px #9466FF,
+    inset 0 0 2px 19.56px #E040FB,
+    inset 0 0 2px 22.00px #7A3EE6,
+    inset 0 0 36px 22px  rgba(156,91,255,0.18);
+}
+
+main {
+  flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  text-align:center; padding:64px 44px 24px;
+}
+/* ---- the crystal ball: your vision, the world rolling through it, UP2? always in the middle ---- */
+.orb {
+  --d:clamp(240px, 68vw, 340px);
+  position:relative; width:var(--d); height:var(--d); border-radius:50%;
+  /* the same 9 bands as the frame, as thin concentric rings, faint like the first reel GIF */
+  box-shadow:
+    0 0 0 1.2px #7A3EE6, 0 0 0 2.4px #E040FB, 0 0 0 3.6px #9466FF,
+    0 0 0 4.8px #00B0FF, 0 0 0 6.0px #00E676, 0 0 0 7.2px #FFE500,
+    0 0 0 8.4px #FF7A00, 0 0 0 9.6px #FF5252, 0 0 0 10.8px #FC3D3D,
+    0 0 42px 12px rgba(156,91,255,0.22);
+  opacity:0.97;
+}
+.orb-view { position:absolute; inset:0; border-radius:50%; overflow:hidden; background:#0D0A14; isolation:isolate; }
+/* no clips yet (or reduce motion): a slow nebula so the ball never looks empty */
+.orb-nebula {
+  position:absolute; inset:-25%;
+  background:
+    radial-gradient(40% 35% at 30% 35%, rgba(156,91,255,0.55), transparent 70%),
+    radial-gradient(35% 30% at 70% 60%, rgba(224,64,251,0.35), transparent 70%),
+    radial-gradient(30% 30% at 55% 25%, rgba(0,176,255,0.22), transparent 70%),
+    radial-gradient(45% 40% at 40% 75%, rgba(122,62,230,0.45), transparent 70%);
+  filter:blur(8px);
+  animation:orbspin 26s linear infinite;
+}
+@keyframes orbspin { to { transform:rotate(360deg); } }
+.orb-video, #orbGL {
+  position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+  filter:brightness(0.8) contrast(1.06) saturate(1.05);
+  opacity:0; transition:opacity .45s ease-in-out;
+}
+.orb-video { transform:scale(1.08); }
+.orb-video.on, #orbGL.on { opacity:1; }
+/* glass: top-left sheen, darker rim, a little grain (Dan likes it a bit raw) */
+.orb-glass {
+  position:absolute; inset:0; border-radius:50%; pointer-events:none; z-index:2;
+  background:
+    radial-gradient(circle at 32% 22%, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.04) 24%, transparent 40%),
+    radial-gradient(circle at 50% 50%, transparent 58%, rgba(10,5,18,0.35) 80%, rgba(10,5,18,0.78) 100%);
+  box-shadow:inset 0 0 22px rgba(10,5,18,0.9);
+}
+.orb-grain {
+  position:absolute; inset:0; border-radius:50%; pointer-events:none; z-index:2; opacity:0.16; mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+h1 {
+  position:absolute; inset:0; z-index:3; display:grid; place-items:center;
+  font-weight:900; font-size:calc(var(--d) * 0.27);
+  line-height:0.9; letter-spacing:0; /* same as the app */
+  text-shadow:0 2px 14px rgba(10,5,18,0.85), 0 0 34px rgba(10,5,18,0.6), 0 0 50px rgba(156,91,255,0.22);
+}
+#logo { display:inline-block; transform-origin:50% 50%; will-change:transform; }
+.lines { margin-top:clamp(26px, 5vw, 40px); display:grid; gap:10px; }
+.lines p { font-weight:900; font-size:clamp(18px, 4.8vw, 24px); line-height:1.25; text-wrap:balance; }
+.lines .soon { color:var(--soft); font-weight:500; font-size:clamp(15px, 3.8vw, 18px); }
+
+ol {
+  list-style:none; margin-top:clamp(34px, 6vw, 48px);
+  display:flex; flex-wrap:wrap; justify-content:center; gap:12px 28px;
+}
+ol li { display:flex; align-items:center; gap:10px; font-weight:900; font-size:17px; }
+ol .n {
+  width:30px; height:30px; border-radius:50%;
+  background:#EFEBF7; color:#0A0512; font-size:15px;
+  display:grid; place-items:center;
+}
+
+footer {
+  padding:0 44px 44px; text-align:center; color:var(--muted); font-size:13px; font-weight:500;
+}
+footer nav { display:flex; justify-content:center; flex-wrap:wrap; gap:6px 22px; margin-bottom:8px; }
+footer a { color:var(--soft); font-weight:900; text-decoration:none; }
+footer a:hover { color:var(--ink); }
+a:focus-visible { outline:2px solid #B98CFF; outline-offset:3px; border-radius:4px; }
+
+@media (max-width:480px) {
+  ol { flex-direction:column; align-items:flex-start; gap:12px; }
+}
+</style>
+</head>
+<body>
+<div class="frame" aria-hidden="true"></div>
+
+<main>
+  <div class="orb" aria-hidden="false">
+    <div class="orb-view">
+      <div class="orb-nebula"></div>
+      <video id="vidA" class="orb-video" muted playsinline preload="auto"></video>
+      <video id="vidB" class="orb-video" muted playsinline preload="auto"></video>
+      <canvas id="orbGL" width="680" height="680"></canvas>
+      <div class="orb-glass"></div>
+      <div class="orb-grain"></div>
+    </div>
+    <h1><span id="logo">UP2?</span></h1>
+  </div>
+
+  <div class="lines">
+    <p>What are you UP2?</p>
+    <p class="soon">Coming soon to a screen right in front of you.</p>
+  </div>
+
+  <ol aria-label="How it works">
+    <li><span class="n">1</span>Post a plan</li>
+    <li><span class="n">2</span>Pick your people</li>
+    <li><span class="n">3</span>Get connected</li>
+  </ol>
+</main>
+
+<footer>
+  <nav aria-label="Legal and support">
+    <a href="/privacy">Privacy</a>
+    <a href="/terms">Terms</a>
+    <a href="mailto:support@up2app.app">Support</a>
+  </nav>
+  <p>&copy; 2026 UP2? App</p>
+</footer>
+<script>
+/* UP2? tricks: a hulk landing on open, then an ollie + double kickflip at 2.2 s, then again
+   every 4.4 s after each landing. Same feel as the app's kickflip loader, just smaller. */
+(function () {
+  var el = document.getElementById('logo');
+  if (!el || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  var smooth = function (t) { return t * t * (3 - 2 * t); };
+  var PERSP = 'perspective(1100px) ';
+  function set(lift, flip, sy) {
+    el.style.transform = PERSP + 'translateY(' + (-lift).toFixed(2) + 'px) rotateX(' +
+      flip.toFixed(4) + 'rad) scaleY(' + sy.toFixed(4) + ')';
+  }
+
+  var LAND_MS = 650;      // drop in from above and stomp the landing
+  var TRICK_MS = 1500;    // one ollie + double kickflip
+  var FIRST_AT = 2200;    // first trick, from page open
+  var EVERY = 4400;       // pause after each landing before the next trick
+  var start = null, nextTrick = FIRST_AT, trickStart = -1;
+
+  function landing(t) {          // t: 0..1
+    if (t < 0.55) {              // falling in
+      var u = t / 0.55;
+      set(70 * (1 - u * u), 0, 1);
+    } else {                     // stomp: squash and recover
+      var v = (t - 0.55) / 0.45;
+      set(0, 0, 1 - 0.16 * Math.sin(Math.PI * v) * (1 - v * 0.3));
+    }
+  }
+
+  function trick(t) {            // t: 0..1
+    var lift = 0, flip = 0, sy = 1;
+    var h = Math.min(26, el.offsetHeight * 0.25);   // inside the ball: a small hop   // small ollie: never near the top of the page
+    if (t < 0.10) {
+      sy = 1 - 0.12 * smooth(t / 0.10);            // crouch
+    } else if (t < 0.84) {
+      var u = (t - 0.10) / 0.74;                   // in the air
+      lift = h * Math.sin(Math.PI * u);
+      flip = 4 * Math.PI * smooth(u);              // two clean kickflips, natural (regular) stance
+      sy = 0.88 + 0.12 * smooth(Math.min(1, u * 5));
+    } else {
+      var w = (t - 0.84) / 0.16;                   // land
+      sy = 1 - 0.1 * Math.sin(Math.PI * w);
+    }
+    set(lift, flip, sy);
+  }
+
+  function frame(now) {
+    if (start === null) start = now;
+    var ms = now - start;
+    if (ms < LAND_MS) {
+      landing(ms / LAND_MS);
+    } else if (trickStart < 0 && ms >= nextTrick) {
+      trickStart = ms;
+    }
+    if (trickStart >= 0) {
+      var p = (ms - trickStart) / TRICK_MS;
+      if (p >= 1) { set(0, 0, 1); nextTrick = ms + EVERY; trickStart = -1; }
+      else trick(p);
+    } else if (ms >= LAND_MS) {
+      set(0, 0, 1);
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+
+<script>
+/* ===== The crystal ball (Dec 23 preview). Clips live in /clips/ on this site. ===== */
+(function () {
+  var ENABLE_FISHEYE = true;   // false = plain cropped video (A/B test)
+  var STRENGTH = 0.35;         // 0.25 subtle, 0.35 skate lens, 0.65+ heavy globe
+  var CLIP_MS = 2200;          // time per clip before the crossfade
+  var CLIPS = [                // add files to /clips/ and list them here
+    // '/clips/bike.mp4', '/clips/cats.mp4', '/clips/coffee.mp4', '/clips/mates.mp4'
+  ];
+
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce || !CLIPS.length) return;           // the nebula stays (still, if reduce motion)
+
+  var A = document.getElementById('vidA'), B = document.getElementById('vidB');
+  var cv = document.getElementById('orbGL');
+  var vids = [A, B], showA = true, idx = 0, mix = 0, target = 0, gl = null, timer = null;
+
+  A.src = CLIPS[0]; if (CLIPS.length > 1) B.src = CLIPS[1];
+  A.addEventListener('playing', function first() {        // only cover the nebula once a clip really plays
+    A.removeEventListener('playing', first);
+    if (gl) cv.classList.add('on'); else A.classList.add('on');
+  });
+  A.play().catch(function () {});
+
+  function next() {
+    if (CLIPS.length < 2) return;
+    idx = (idx + 1) % CLIPS.length;
+    var inc = showA ? B : A, out = showA ? A : B;
+    inc.currentTime = 0; inc.play().catch(function () {});
+    if (!gl) { inc.classList.add('on'); out.classList.remove('on'); }
+    target = showA ? 1 : 0; showA = !showA;
+    setTimeout(function () { out.pause(); out.src = CLIPS[(idx + 1) % CLIPS.length]; }, 600);
+  }
+  function startTimer() { if (!timer) timer = setInterval(next, CLIP_MS); }
+  function stopTimer() { clearInterval(timer); timer = null; }
+  startTimer();
+  // hidden tab = stop everything (saves phone batteries)
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { stopTimer(); A.pause(); B.pause(); }
+    else { (showA ? A : B).play().catch(function () {}); startTimer(); }
+  });
+
+  if (!ENABLE_FISHEYE) return;
+  try { gl = cv.getContext('webgl', { premultipliedAlpha: false }); } catch (e) { gl = null; }
+  if (!gl) return;                                  // plain videos keep working
+
+  var vs = 'attribute vec2 p;varying vec2 v;void main(){v=p*0.5+0.5;v.y=1.0-v.y;gl_Position=vec4(p,0.0,1.0);}';
+  var fs = [
+    'precision mediump float;varying vec2 v;',
+    'uniform sampler2D tA,tB;uniform float m,k;uniform vec2 sA,sB;',
+    // centre-crop any aspect (16:9 clips never squash), then the skate-lens barrel
+    'vec2 warp(vec2 uv){vec2 c=uv*2.0-1.0;float r2=dot(c,c);return (c*(1.0-k*(1.0-r2)))*0.5+0.5;}',
+    'vec2 crop(vec2 uv,vec2 s){return (uv-0.5)*s+0.5;}',
+    'void main(){vec2 w=warp(v);gl_FragColor=mix(texture2D(tA,crop(w,sA)),texture2D(tB,crop(w,sB)),m);}'
+  ].join('');
+  function sh(t, s) { var o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; }
+  var pr = gl.createProgram();
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(pr);
+  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { gl = null; return; }
+  gl.useProgram(pr);
+  var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+  var ap = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(ap); gl.vertexAttribPointer(ap, 2, gl.FLOAT, false, 0, 0);
+  function tex(u) {
+    var t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    return t;
+  }
+  var tA = tex(0), tB = tex(1);
+  gl.uniform1i(gl.getUniformLocation(pr, 'tA'), 0); gl.uniform1i(gl.getUniformLocation(pr, 'tB'), 1);
+  gl.uniform1f(gl.getUniformLocation(pr, 'k'), STRENGTH);
+  var um = gl.getUniformLocation(pr, 'm'), usA = gl.getUniformLocation(pr, 'sA'), usB = gl.getUniformLocation(pr, 'sB');
+  function scale(vd) {                     // square view: crop the longer side
+    var w = vd.videoWidth || 1, h = vd.videoHeight || 1;
+    return w > h ? [h / w, 1] : [1, w / h];
+  }
+  function up(vd, t, u, loc) {
+    if (vd.readyState < 2) return;
+    gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, vd);
+    var s = scale(vd); gl.uniform2f(loc, s[0], s[1]);
+  }
+  (function draw() {
+    if (!document.hidden) {
+      mix += (target - mix) * 0.12;
+      up(A, tA, 0, usA); up(B, tB, 1, usB);
+      gl.uniform1f(um, mix);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+    requestAnimationFrame(draw);
+  })();
+})();
+</script>
+</body>
+</html>
